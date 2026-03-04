@@ -6,6 +6,7 @@ Handles: Windows Event Logs, Network CSVs, Registry dumps, Process trees
 import pandas as pd
 import json
 import csv
+import os
 from typing import Dict, Optional
 from datetime import datetime
 import re
@@ -37,15 +38,18 @@ class LogNormalizer:
             'evtx': self._normalize_evtx
         }
     
-    def normalize(self, dataset_name: str, dataset_type: str, 
-                  timestamp_column: str, source_ip_column: Optional[str] = None) -> pd.DataFrame:
+    def normalize(self, dataset_name: str, dataset_type: str,
+                  timestamp_column: str, source_ip_column: Optional[str] = None,
+                  dataset_path: Optional[str] = None) -> pd.DataFrame:
         """Main normalization entry point"""
         
         if dataset_type not in self.normalizers:
             raise ValueError(f"Unsupported dataset type: {dataset_type}")
         
         # Load raw data
-        file_path = f"./datasets/{dataset_name}"
+        file_path = str(dataset_path or f"./datasets/{dataset_name}")
+        if not os.path.isfile(file_path):
+            raise FileNotFoundError(f"Dataset not found: {dataset_name}")
         
         if dataset_type == 'csv':
             raw_data = pd.read_csv(file_path)

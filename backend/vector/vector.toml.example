@@ -1,0 +1,48 @@
+# WinSentinel Vector.dev pipeline (Linux example)
+# Copy to: backend/vector/vector.toml
+#
+# This streams real host logs to:
+#   POST http://127.0.0.1:5006/api/ingest/vector/events
+# Set VECTOR_INGEST_TOKEN in both backend/.env and shell if you want auth.
+
+data_dir = "./backend/vector/.vector-data"
+
+[sources.journald]
+type = "journald"
+
+[sources.auth_logs]
+type = "file"
+include = ["/var/log/auth.log", "/var/log/secure", "/var/log/syslog", "/var/log/messages"]
+read_from = "beginning"
+ignore_older_secs = 86400
+
+[transforms.normalize]
+type = "remap"
+inputs = ["journald", "auth_logs"]
+source = '''
+.message = if exists(.message) { to_string(.message) ?? "" } else if exists(.MESSAGE) { to_string(.MESSAGE) ?? "" } else { "" }
+.source = if exists(.source) { to_string(.source) ?? "vector" } else if exists(.source_type) { to_string(.source_type) ?? "vector" } else if exists(.SYSLOG_IDENTIFIER) { to_string(.SYSLOG_IDENTIFIER) ?? "vector" } else if exists(._SYSTEMD_UNIT) { to_string(._SYSTEMD_UNIT) ?? "vector" } else { "vector" }
+.host = if exists(.host) { to_string(.host) ?? "" } else if exists(.hostname) { to_string(.hostname) ?? "" } else if exists(._HOSTNAME) { to_string(._HOSTNAME) ?? "" } else { "" }
+.timestamp = if exists(.timestamp) { to_string(.timestamp) ?? "" } else if exists(."@timestamp") { to_string(."@timestamp") ?? "" } else if exists(.__REALTIME_TIMESTAMP) { to_string(.__REALTIME_TIMESTAMP) ?? "" } else { format_timestamp!(now(), format: "%+") }
+.level = if exists(.level) { downcase(to_string(.level) ?? "info") } else if exists(.severity) { downcase(to_string(.severity) ?? "info") } else if exists(.PRIORITY) { to_string(.PRIORITY) ?? "6" } else { "info" }
+'''
+
+[sinks.winsentinel_http]
+type = "http"
+inputs = ["normalize"]
+uri = "${VECTOR_BACKEND_URI:-http://127.0.0.1:5006/api/ingest/vector/events}"
+method = "post"
+compression = "none"
+healthcheck.enabled = false
+batch.max_events = 200
+batch.timeout_secs = 2
+request.in_flight_limit = 2
+request.headers.Content-Type = "application/json"
+request.headers.X-Vector-Token = "${VECTOR_INGEST_TOKEN:-}"
+encoding.codec = "json"
+
+[sinks.local_archive]
+type = "file"
+inputs = ["normalize"]
+path = "./backend/vector/archive/vector-events-%Y-%m-%d.jsonl"
+encoding.codec = "json"

@@ -7,10 +7,11 @@ Implements: Chain of Custody logging, Case Metadata, MITRE ATT&CK mapping
 import os
 import json
 import hashlib
-import pandas as pd
-from datetime import datetime
-from typing import Dict, Optional
 import csv
+from datetime import datetime
+from typing import Dict, Optional, List, Any
+
+import pandas as pd
 
 class ExportManager:
     """Generates court-ready forensic exports with integrity seals"""
@@ -18,10 +19,9 @@ class ExportManager:
     # Tool metadata
     TOOL_VERSION = "WinSentinel v1.2"
     TOOL_DEPENDENCIES = {
-        'PyTorch': '2.1.0',
-        'Scikit-Learn': '1.3.0',
-        'Pandas': '2.0.0',
-        'FastAPI': '0.104.0'
+        'Pandas': '2.x',
+        'FastAPI': '0.x',
+        'Uvicorn': '0.x',
     }
     
     def __init__(self):
@@ -83,6 +83,16 @@ class ExportManager:
                             investigator: str, data: Optional[Dict]) -> str:
         """Generate CSV export with metadata header"""
         file_path = f"./forensic_exports/{filename}.csv"
+        data = data if isinstance(data, dict) else {}
+        events: List[Dict[str, Any]] = []
+        for key in ("events", "findings", "timeline"):
+            source_rows = data.get(key)
+            if isinstance(source_rows, list):
+                for row in source_rows:
+                    if isinstance(row, dict):
+                        events.append(row)
+                if events:
+                    break
         
         with open(file_path, 'w', newline='') as f:
             writer = csv.writer(f)
@@ -106,20 +116,18 @@ class ExportManager:
                            'Process Name', 'Source IP', 'Destination IP', 
                            'MITRE ATT&CK', 'XAI Justification'])
             
-            # Write sample data
-            if data:
-                for event in data.get('events', []):
-                    writer.writerow([
-                        event.get('timestamp', ''),
-                        event.get('event_type', ''),
-                        event.get('severity', ''),
-                        event.get('risk_score', ''),
-                        event.get('process_name', ''),
-                        event.get('source_ip', ''),
-                        event.get('destination_ip', ''),
-                        event.get('mitre_technique', ''),
-                        event.get('explanation', '')
-                    ])
+            for event in events:
+                writer.writerow([
+                    event.get('timestamp', ''),
+                    event.get('event_type', event.get('type', '')),
+                    event.get('severity', ''),
+                    event.get('risk_score', event.get('score', '')),
+                    event.get('process_name', ''),
+                    event.get('source_ip', ''),
+                    event.get('destination_ip', ''),
+                    event.get('mitre_technique', ''),
+                    event.get('explanation', event.get('details', ''))
+                ])
         
         return file_path
     
@@ -127,6 +135,7 @@ class ExportManager:
                               investigator: str, data: Optional[Dict]) -> str:
         """Generate Excel export with multiple sheets"""
         file_path = f"./forensic_exports/{filename}.xlsx"
+        data = data if isinstance(data, dict) else {}
         
         with pd.ExcelWriter(file_path, engine='openpyxl') as writer:
             # Metadata sheet
@@ -139,8 +148,11 @@ class ExportManager:
             metadata_df.to_excel(writer, sheet_name='Metadata', index=False)
             
             # Findings sheet
-            if data and 'events' in data:
-                findings_df = pd.DataFrame(data['events'])
+            events = data.get("events")
+            if not isinstance(events, list):
+                events = data.get("findings")
+            if isinstance(events, list) and events:
+                findings_df = pd.DataFrame(events)
                 findings_df.to_excel(writer, sheet_name='Findings', index=False)
             
             # Chain of Custody sheet
@@ -154,26 +166,57 @@ class ExportManager:
                             investigator: str, data: Optional[Dict]) -> str:
         """Generate PDF report with infection timeline visualization"""
         file_path = f"./forensic_exports/{filename}.pdf"
-        
-        # Placeholder: PDF generation would use ReportLab or FPDF
-        # For now, create a text file as placeholder
-        with open(file_path, 'w') as f:
-            f.write("FORENSIC ANALYSIS REPORT (PDF PLACEHOLDER)\n")
-            f.write("=" * 50 + "\n\n")
-            f.write(f"Case ID: {case_id}\n")
-            f.write(f"Investigator: {investigator}\n")
-            f.write(f"Export Date: {datetime.now().isoformat()}\n")
-            f.write(f"Tool: {self.TOOL_VERSION}\n\n")
-            f.write("INFECTION TIMELINE\n")
-            f.write("-" * 50 + "\n")
-            if data and 'timeline' in data:
-                for event in data['timeline']:
-                    f.write(f"{event['timestamp']}: {event['event_type']}\n")
-            f.write("\nHIGH-PRIORITY ACTION ITEMS\n")
-            f.write("-" * 50 + "\n")
-            f.write("1. Isolate affected systems from network\n")
-            f.write("2. Preserve volatile memory and logs\n")
-            f.write("3. Block malicious IPs at firewall\n")
+        data = data if isinstance(data, dict) else {}
+        try:
+            from reportlab.lib.pagesizes import A4
+            from reportlab.pdfgen import canvas
+        except Exception as exc:
+            raise RuntimeError("PDF export requires reportlab; install backend dependencies.") from exc
+
+        findings = data.get("findings")
+        if not isinstance(findings, list):
+            findings = data.get("events")
+        if not isinstance(findings, list):
+            findings = []
+
+        pdf = canvas.Canvas(file_path, pagesize=A4)
+        width, height = A4
+        y = height - 48
+        line_height = 16
+
+        def write_line(text: str, font: str = "Helvetica", size: int = 10):
+            nonlocal y
+            if y < 60:
+                pdf.showPage()
+                y = height - 48
+            pdf.setFont(font, size)
+            pdf.drawString(40, y, str(text)[:1200])
+            y -= line_height
+
+        write_line("FORENSIC ANALYSIS REPORT", "Helvetica-Bold", 14)
+        write_line(f"Case ID: {case_id}")
+        write_line(f"Investigator: {investigator}")
+        write_line(f"Export Date: {datetime.now().isoformat()}")
+        write_line(f"Tool Version: {self.TOOL_VERSION}")
+        write_line("")
+        write_line("Top Findings", "Helvetica-Bold", 12)
+        if findings:
+            for idx, finding in enumerate(findings[:50], start=1):
+                if not isinstance(finding, dict):
+                    write_line(f"{idx}. {str(finding)}")
+                    continue
+                ts = finding.get("timestamp") or finding.get("Timestamp") or ""
+                sev = finding.get("severity") or finding.get("Level") or "unknown"
+                details = finding.get("details") or finding.get("event_type") or finding.get("type") or ""
+                write_line(f"{idx}. [{sev}] {ts} {details}")
+        else:
+            write_line("No findings included in export payload.")
+        write_line("")
+        write_line("Recommendations", "Helvetica-Bold", 12)
+        write_line("1. Preserve volatile memory and endpoint logs.")
+        write_line("2. Isolate confirmed malicious hosts and IOC destinations.")
+        write_line("3. Validate indicators against known-good baseline before containment rollback.")
+        pdf.save()
         
         return file_path
     
@@ -181,6 +224,10 @@ class ExportManager:
                              investigator: str, data: Optional[Dict]) -> str:
         """Generate JSON export for API consumption"""
         file_path = f"./forensic_exports/{filename}.json"
+        data = data if isinstance(data, dict) else {}
+        raw_risk = float(data.get('risk_score', data.get('score', 0)) or 0)
+        confidence = raw_risk / 100.0 if raw_risk > 1 else raw_risk
+        confidence = max(0.0, min(1.0, confidence))
         
         export_data = {
             'case_metadata': {
@@ -191,9 +238,9 @@ class ExportManager:
                 'dependencies': self.TOOL_DEPENDENCIES
             },
             'ai_verdict': {
-                'classification': 'malicious' if data and data.get('risk_score', 0) > 0.5 else 'benign',
-                'confidence_score': data.get('risk_score', 0) if data else 0,
-                'infection_probability': f"{data.get('risk_score', 0) * 100:.1f}%"
+                'classification': 'malicious' if confidence >= 0.5 else 'benign',
+                'confidence_score': confidence,
+                'infection_probability': f"{confidence * 100:.1f}%"
             },
             'findings': data or {},
             'integrity_seal': {
@@ -202,6 +249,10 @@ class ExportManager:
             }
         }
         
+        with open(file_path, 'w') as f:
+            json.dump(export_data, f, indent=2)
+
+        export_data['integrity_seal']['hash'] = self._calculate_file_hash(file_path)
         with open(file_path, 'w') as f:
             json.dump(export_data, f, indent=2)
         

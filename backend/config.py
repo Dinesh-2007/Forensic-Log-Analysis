@@ -35,9 +35,10 @@ for dir_path in [DATASETS_DIR, EXPORTS_DIR, LOGS_DIR]:
 
 # AI Model Config
 ANOMALY_DETECTION = {
-    "algorithm": "isolation_forest",
-    "contamination": 0.1,
-    "n_estimators": 100
+    "algorithm": "ensemble_iforest_lof_mad",
+    "contamination": 0.05,
+    "iforest_n_estimators": 320,
+    "lof_neighbors": "sqrt(n)_capped"
 }
 
 SEQUENCE_ANALYSIS = {
