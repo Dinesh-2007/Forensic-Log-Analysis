@@ -8,7 +8,7 @@ const DEFAULT_FORM = {
   caseId: '',
   investigators: 'Primary Investigator',
   credentials: 'Digital Forensics Analyst',
-  organization: 'WinSentinel Forensic Response Unit',
+  organization: 'TraceMatrix Forensic Response Unit',
   jurisdiction: 'United States',
   legalAuthority: 'Internal incident response authorization',
   confidentiality:
@@ -517,7 +517,7 @@ export default function Page3AIForensicEngine() {
         chain
       },
       tools: [
-        `WinSentinel Backend API v${data?.health?.version || '1.x'}`,
+        `TraceMatrix Backend API v${data?.health?.version || '1.x'}`,
         'Live Sentinel collectors (process, registry, network, event logs)',
         'Neural Engine risk and timeline services',
         'Chain-of-custody export ledger'

@@ -1,5 +1,5 @@
 """
-Authentication Manager for WinSentinel
+Authentication Manager for TraceMatrix
 Implements JWT-based authentication with RBAC (Role-Based Access Control)
 """
 
@@ -45,11 +45,11 @@ class AuthManager:
         self._ensure_db_dir()
         self.secret_file_path = os.getenv(
             "WINSENTINEL_JWT_SECRET_FILE",
-            os.path.join(os.path.dirname(self.db_path), ".winsentinel_jwt_secret"),
+            os.path.join(os.path.dirname(self.db_path), ".tracematrix_jwt_secret"),
         )
         self.bootstrap_password_file = os.getenv(
             "WINSENTINEL_BOOTSTRAP_ADMIN_PASSWORD_FILE",
-            os.path.join(os.path.dirname(self.db_path), ".winsentinel_bootstrap_admin_password"),
+            os.path.join(os.path.dirname(self.db_path), ".tracematrix_bootstrap_admin_password"),
         )
         self.SECRET_KEY = self._load_or_create_jwt_secret()
         self.ALGORITHM = "HS256"

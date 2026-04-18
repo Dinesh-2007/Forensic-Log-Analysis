@@ -1,4 +1,4 @@
-"""Real-time Attack Prevention Engine for WinSentinel.
+"""Real-time Attack Prevention Engine for TraceMatrix.
 
 Proactive threat blocking and automated response capabilities.
 """
@@ -357,7 +357,7 @@ class RealtimePreventionEngine:
             self._monitor_stop_event.clear()
             self.monitoring_thread = threading.Thread(
                 target=self._monitor_loop,
-                name="winsentinel-prevention-monitor",
+                name="tracematrix-prevention-monitor",
                 daemon=True,
             )
             self.monitoring_thread.start()

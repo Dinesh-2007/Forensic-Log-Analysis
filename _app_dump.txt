@@ -28,7 +28,7 @@ import Chatbot from './components/Chatbot';
 
 const API_BASE = 'http://localhost:5006/api';
 const API_ROOT = API_BASE.replace(/\/api$/, '');
-const AUTH_TOKEN_KEY = 'winsentinel_admin_token';
+const AUTH_TOKEN_KEY = 'tracematrix_admin_token';
 const OVERVIEW_BASE_ROUTE = '/overview';
 const OVERVIEW_SECTIONS = ['summary', 'risks', 'mission', 'incidents'];
 const DEFAULT_RUNTIME_IDENTITY = {
@@ -476,7 +476,7 @@ export default function App() {
         <div className="w-full max-w-md glass-card rounded-2xl border border-slate-200 p-6">
           <div className="mb-6">
             <h1 className="text-2xl font-bold text-slate-800">Admin Login Required</h1>
-            <p className="text-sm text-slate-600 mt-2">Only the admin account can access WinSentinel.</p>
+            <p className="text-sm text-slate-600 mt-2">Only the admin account can access TraceMatrix.</p>
             <p className="text-xs mt-2">
               Backend status:{' '}
               <span className={backendOnline ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold'}>
@@ -776,7 +776,7 @@ export default function App() {
             </div>
             {isSidebarOpen && (
               <div>
-                <h1 className="text-xl font-bold text-slate-100 tracking-tight">WinSentinel</h1>
+                <h1 className="text-xl font-bold text-slate-100 tracking-tight">TraceMatrix</h1>
                 <p className="text-xs text-blue-200 font-medium tracking-wider">FORENSIC SUITE</p>
               </div>
             )}

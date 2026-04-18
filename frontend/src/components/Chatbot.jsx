@@ -58,7 +58,7 @@ export default function Chatbot() {
       id: 1,
       role: 'bot',
       content:
-        "I’m WinSentinel AI. Ask for verified findings, signature matches, process/network/registry pivots, or response actions from the latest live scan.",
+        "I’m TraceMatrix AI. Ask for verified findings, signature matches, process/network/registry pivots, or response actions from the latest live scan.",
       timestamp: new Date(),
     }
   ]);
@@ -141,7 +141,7 @@ export default function Chatbot() {
               <Bot className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 tracking-wide">WinSentinel AI</h3>
+              <h3 className="text-sm font-semibold text-slate-900 tracking-wide">TraceMatrix AI</h3>
               <p className="text-[11px] text-slate-500">Hybrid offline + online forensic assistant</p>
             </div>
           </div>

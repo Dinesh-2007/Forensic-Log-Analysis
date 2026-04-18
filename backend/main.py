@@ -1,5 +1,5 @@
 """
-WinSentinel: Next-Gen Windows Forensic Analysis Platform
+TraceMatrix: Next-Gen Windows Forensic Analysis Platform
 Main FastAPI server with routes for Live Scraping, Dataset Management, and AI Analysis
 """
 
@@ -61,7 +61,7 @@ load_dotenv()
 
 # Initialize app
 app = FastAPI(
-    title="WinSentinel v1.2",
+    title="TraceMatrix v1.2",
     description="AI-Powered Windows Forensic Analysis",
     version="1.2.0"
 )
@@ -137,11 +137,11 @@ def _expand_user_path(value: str) -> str:
 
 def _default_local_llm_model_path() -> str:
     # Preserve the known Linux model path while keeping Windows defaults clean.
-    linux_default = "/home/mittai/Documents/VS/model test/winsentinel-model/winsentinel-llama3.2-3b-f16.gguf"
+    linux_default = "/home/mittai/Documents/VS/model test/tracematrix-model/tracematrix-llama3.2-3b-f16.gguf"
     windows_default = os.path.join(
         os.environ.get("USERPROFILE", "C:\\"),
-        "winsentinel-model",
-        "winsentinel-llama3.2-3b-f16.gguf",
+        "tracematrix-model",
+        "tracematrix-llama3.2-3b-f16.gguf",
     )
     candidates = [windows_default] if os.name == "nt" else [linux_default]
     for candidate in candidates:
@@ -319,7 +319,7 @@ else:
     LOCAL_LLM_MODEL_PATH = _expand_user_path(_env_local_model_path)
 DEFAULT_OFFLINE_PROVIDER = "llama_cpp" if LOCAL_LLM_MODEL_PATH and os.path.isfile(LOCAL_LLM_MODEL_PATH) else "ollama"
 OFFLINE_PROVIDER = os.getenv("OFFLINE_PROVIDER", DEFAULT_OFFLINE_PROVIDER)
-OFFLINE_MODEL = os.getenv("OFFLINE_MODEL", "winsentinel-local:latest")
+OFFLINE_MODEL = os.getenv("OFFLINE_MODEL", "tracematrix-local:latest")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
 LLM_TEMPERATURE = _env_float("LLM_TEMPERATURE", 0.3)
 LLM_MAX_TOKENS = _env_int("LLM_MAX_TOKENS", 1024)
@@ -3408,7 +3408,7 @@ async def restart_as_admin(background_tasks: BackgroundTasks):
 
 @app.get("/api/scrape/privilege-status")
 async def get_privilege_info():
-    """Check if WinSentinel has admin privileges"""
+    """Check if TraceMatrix has admin privileges"""
     status = get_privilege_status()
     return status
 

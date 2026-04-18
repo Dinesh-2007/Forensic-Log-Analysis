@@ -1,4 +1,4 @@
-"""Linux-specific scrapers for WinSentinel."""
+"""Linux-specific scrapers for TraceMatrix."""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def _file_stat_iso(path: str) -> Optional[str]:
 
 
 class LinuxEventLogScraper:
-    """Collect Linux logs using journalctl and map into WinSentinel format."""
+    """Collect Linux logs using journalctl and map into TraceMatrix format."""
 
     SEVERITY_MAP = {
         "0": "Critical",

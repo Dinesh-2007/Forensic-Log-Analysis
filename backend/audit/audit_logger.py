@@ -1,5 +1,5 @@
 """
-Audit Logger for WinSentinel
+Audit Logger for TraceMatrix
 Creates immutable audit trail for all system actions
 Ensures forensic soundness and legal admissibility
 """

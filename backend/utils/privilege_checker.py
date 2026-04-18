@@ -29,7 +29,7 @@ def get_privilege_status() -> Dict:
     if is_windows:
         instructions = (
             "To enable full forensic scraping capabilities:\n\n"
-            "1. Close all WinSentinel windows\n"
+            "1. Close all TraceMatrix windows\n"
             "2. Right-click on Command Prompt/PowerShell\n"
             "3. Select 'Run as Administrator'\n"
             "4. Navigate to the backend folder:\n"

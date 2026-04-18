@@ -1,6 +1,6 @@
 # Vector.dev Integration
 
-This folder contains optional real-time ingest support for WinSentinel.
+This folder contains optional real-time ingest support for TraceMatrix.
 
 ## What it does
 

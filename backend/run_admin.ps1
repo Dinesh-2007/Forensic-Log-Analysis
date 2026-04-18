@@ -1,4 +1,4 @@
-# WinSentinel Backend - Run as Administrator
+# TraceMatrix Backend - Run as Administrator
 # This script automatically elevates to administrator if not already running elevated
 
 param(
@@ -52,7 +52,7 @@ if (-not (Test-Path ".\main.py")) {
 
 # Display banner
 Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "     WinSentinel Backend - Forensic API Server (Admin Mode)     " -ForegroundColor Cyan
+Write-Host "     TraceMatrix Backend - Forensic API Server (Admin Mode)     " -ForegroundColor Cyan
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "[*] Starting FastAPI server on http://localhost:5006" -ForegroundColor Green

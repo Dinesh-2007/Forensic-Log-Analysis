@@ -13,7 +13,7 @@ logger = logging.getLogger("ai_engine")
 
 class LLMAnalyzer:
     """
-    LLM integration layer for WinSentinel.
+    LLM integration layer for TraceMatrix.
     Supports:
     - offline inference via local Ollama endpoint
     - offline inference via local GGUF model (llama-cpp-python)
@@ -30,7 +30,7 @@ class LLMAnalyzer:
         openrouter_api_key: str = "",
         openrouter_model: str = "openai/gpt-4.1",
         offline_provider: str = "ollama",
-        offline_model: str = "winsentinel-local:latest",
+        offline_model: str = "tracematrix-local:latest",
         ollama_base_url: str = "http://127.0.0.1:11434",
         # Legacy args kept for backward compatibility; ignored.
         local_model_repo: str = "",
@@ -1534,7 +1534,7 @@ Respond with ONLY valid JSON:
             for row in virustotal_matches[:12]
         ]
 
-        prompt = f"""You are WinSentinel's forensic AI assistant.
+        prompt = f"""You are TraceMatrix's forensic AI assistant.
 Answer ONLY from provided evidence. Do NOT invent hosts, files, users, Event IDs, IPs, commands, timelines, or baselines.
 If data is missing, explicitly state "not observed in current scan".
 Return JSON only.

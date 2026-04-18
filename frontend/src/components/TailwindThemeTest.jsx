@@ -13,7 +13,7 @@ export default function TailwindThemeTest() {
       {/* Header */}
       <div className="glass-card p-6 text-center">
         <h1 className="text-4xl font-bold neon-text-cyan mb-2">
-          🔒 WinSentinel Cybersecurity Theme
+          🔒 TraceMatrix Cybersecurity Theme
         </h1>
         <p className="text-slate-400">Tailwind CSS Setup Verification</p>
       </div>

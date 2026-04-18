@@ -1,9 +1,9 @@
 @echo off
-REM WinSentinel Backend - Run as Administrator (Batch Wrapper)
+REM TraceMatrix Backend - Run as Administrator (Batch Wrapper)
 REM This file can be double-clicked to launch the backend with admin privileges
 
 echo ========================================
-echo WinSentinel Backend Launcher
+echo TraceMatrix Backend Launcher
 echo ========================================
 echo.
 

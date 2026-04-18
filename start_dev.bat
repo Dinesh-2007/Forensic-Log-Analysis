@@ -2,14 +2,14 @@
 setlocal
 cd /d "%~dp0"
 
-echo Starting WinSentinel Development Environment...
+echo Starting TraceMatrix Development Environment...
 echo.
 
 echo Starting Backend...
-start "WinSentinel Backend" cmd /k "cd /d backend && if exist .\venv\Scripts\python.exe (.\venv\Scripts\python.exe main.py) else (python main.py)"
+start "TraceMatrix Backend" cmd /k "cd /d backend && if exist .\venv\Scripts\python.exe (.\venv\Scripts\python.exe main.py) else (python main.py)"
 
 echo Starting Frontend...
-start "WinSentinel Frontend" cmd /k "cd /d frontend && npm run dev -- --port 3000"
+start "TraceMatrix Frontend" cmd /k "cd /d frontend && npm run dev -- --port 3000"
 
 echo.
 echo Servers are launching in new windows.

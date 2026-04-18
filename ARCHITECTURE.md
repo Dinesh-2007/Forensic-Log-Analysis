@@ -1,4 +1,4 @@
-# WinSentinel Architecture & Implementation Guide
+# TraceMatrix Architecture & Implementation Guide
 
 ## System Architecture
 
@@ -257,7 +257,7 @@ return min(confidence, 1.0)
 
 ## Windows Event Log IDs
 
-WinSentinel focuses on **4 critical IDs**:
+TraceMatrix focuses on **4 critical IDs**:
 
 | Event ID | Name | Forensic Value |
 |----------|------|-----------------|
@@ -284,7 +284,7 @@ Every export includes:
   "case_id": "CASE_2026_001",
   "investigator_name": "Jane Smith",
   "export_date": "2026-01-31T14:30:00",
-  "tool_version": "WinSentinel v1.2.0",
+  "tool_version": "TraceMatrix v1.2.0",
   "dependencies": {
     "PyTorch": "2.1.0",
     "Pandas": "2.0.0",
@@ -469,10 +469,10 @@ pip install certifi
 
 ## Incident Response Integration
 
-WinSentinel outputs can feed directly into IR workflows:
+TraceMatrix outputs can feed directly into IR workflows:
 
 ```
-WinSentinel Analysis
+TraceMatrix Analysis
     ↓
 Timeline + Risk Scores
     ↓
@@ -517,6 +517,6 @@ T1059.001: PowerShell
 
 ---
 
-**WinSentinel v1.2.0** - Production Ready
+**TraceMatrix v1.2.0** - Production Ready
 Last Updated: 2026-01-31
 Status: ✅ All Components Deployed

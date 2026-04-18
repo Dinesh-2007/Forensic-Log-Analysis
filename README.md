@@ -1,8 +1,8 @@
-# WinSentinel v1.2.0 - AI-Powered Windows Forensic Analysis Platform
+# TraceMatrix v1.2.0 - AI-Powered Windows Forensic Analysis Platform
 
 ## Overview
 
-WinSentinel is a next-generation forensic analysis tool designed to combat modern Windows-based threats. Using artificial intelligence, it live-scrapes system artifacts, correlates multiple parameters (Registry, Network, Process Trees), and generates a high-fidelity "Infection Timeline" to distinguish malicious activity from benign behavior.
+TraceMatrix is a next-generation forensic analysis tool designed to combat modern Windows-based threats. Using artificial intelligence, it live-scrapes system artifacts, correlates multiple parameters (Registry, Network, Process Trees), and generates a high-fidelity "Infection Timeline" to distinguish malicious activity from benign behavior.
 
 **Key Features:**
 - ✅ **Live System Scraping** - Real-time collection of processes, registry, network, and event logs
@@ -100,7 +100,7 @@ Set these variables in `backend/.env`:
 - `OPENROUTER_API_KEY=...`
 - `OPENROUTER_MODEL=openai/gpt-4.1`
 - `OFFLINE_PROVIDER=ollama`
-- `OFFLINE_MODEL=winsentinel-local:latest`
+- `OFFLINE_MODEL=tracematrix-local:latest`
 - `OLLAMA_BASE_URL=http://127.0.0.1:11434`
 - `CHAT_FORCE_HYBRID=true` (forces chatbot to use both offline+online when both are available)
 - `VT_API_KEY=...` (optional but recommended)
@@ -134,12 +134,12 @@ Vector status endpoint:
 - `GET /api/ingest/vector/status`
 
 Default sample config routes events to:
-- WinSentinel backend ingest API
+- TraceMatrix backend ingest API
 - Local JSONL archive at `backend/vector/archive/`
 
 ---
 
-## Running WinSentinel
+## Running TraceMatrix
 
 ### Using the Helper Script
 

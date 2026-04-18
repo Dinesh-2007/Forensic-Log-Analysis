@@ -1,1 +1,1 @@
-"""Utility modules for WinSentinel"""
+"""Utility modules for TraceMatrix"""

@@ -1,4 +1,4 @@
-# WinSentinel Vector.dev pipeline (Linux example)
+# TraceMatrix Vector.dev pipeline (Linux example)
 # Copy to: backend/vector/vector.toml
 #
 # This streams real host logs to:
@@ -27,7 +27,7 @@ source = '''
 .level = if exists(.level) { downcase(to_string(.level) ?? "info") } else if exists(.severity) { downcase(to_string(.severity) ?? "info") } else if exists(.PRIORITY) { to_string(.PRIORITY) ?? "6" } else { "info" }
 '''
 
-[sinks.winsentinel_http]
+[sinks.tracematrix_http]
 type = "http"
 inputs = ["normalize"]
 uri = "${VECTOR_BACKEND_URI:-http://127.0.0.1:5006/api/ingest/vector/events}"

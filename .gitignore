@@ -51,6 +51,10 @@ logs/
 .env.local
 .env.*.local
 
+# Generated auth secrets
+backend/.tracematrix_jwt_secret
+backend/.winsentinel_jwt_secret
+
 # Database
 *.db
 *.sqlite

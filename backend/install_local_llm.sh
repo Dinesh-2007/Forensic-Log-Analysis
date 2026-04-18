@@ -5,9 +5,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 OFFLINE_PROVIDER="${OFFLINE_PROVIDER:-llama_cpp}"
-OFFLINE_MODEL="${OFFLINE_MODEL:-winsentinel-local:latest}"
+OFFLINE_MODEL="${OFFLINE_MODEL:-tracematrix-local:latest}"
 OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-http://127.0.0.1:11434}"
-LOCAL_LLM_MODEL_PATH="${LOCAL_LLM_MODEL_PATH:-/home/mittai/Documents/VS/model test/winsentinel-model/winsentinel-llama3.2-3b-f16.gguf}"
+LOCAL_LLM_MODEL_PATH="${LOCAL_LLM_MODEL_PATH:-/home/mittai/Documents/VS/model test/tracematrix-model/tracematrix-llama3.2-3b-f16.gguf}"
 
 if [[ "${OFFLINE_PROVIDER}" == "llama_cpp" || "${OFFLINE_PROVIDER}" == "llama-cpp" || "${OFFLINE_PROVIDER}" == "gguf" ]]; then
     echo "[install_local_llm] Using direct GGUF model via llama-cpp-python."

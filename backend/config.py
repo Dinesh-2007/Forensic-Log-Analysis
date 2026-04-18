@@ -1,12 +1,12 @@
 """
-WinSentinel Backend Configuration
+TraceMatrix Backend Configuration
 """
 
 import os
 from typing import Dict
 
 # Application Config
-APP_NAME = "WinSentinel"
+APP_NAME = "TraceMatrix"
 APP_VERSION = "1.2.0"
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 

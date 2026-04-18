@@ -17,7 +17,7 @@ class ExportManager:
     """Generates court-ready forensic exports with integrity seals"""
     
     # Tool metadata
-    TOOL_VERSION = "WinSentinel v1.2"
+    TOOL_VERSION = "TraceMatrix v1.2"
     TOOL_DEPENDENCIES = {
         'Pandas': '2.x',
         'FastAPI': '0.x',
