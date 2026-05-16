@@ -55,6 +55,7 @@ logs/
 # Generated auth secrets
 backend/.tracematrix_jwt_secret
 backend/.winsentinel_jwt_secret
+backend/.tracematrix_bootstrap_admin_password
 
 # Database
 *.db

@@ -191,7 +191,7 @@ export default function App() {
   const clearAuthSession = () => {
     localStorage.removeItem(AUTH_TOKEN_KEY);
     applyAuthToken('');
-    setIsAuthenticated(false);
+    setIsAuthenticated(true);
     setRuntimeIdentity(DEFAULT_RUNTIME_IDENTITY);
     setAuthView('login');
   };
@@ -213,28 +213,8 @@ export default function App() {
       await checkSystemHealth();
       syncFromLocation();
 
-      const storedToken = String(localStorage.getItem(AUTH_TOKEN_KEY) || '').trim();
-      applyAuthToken(storedToken);
-
-      if (!storedToken) {
-        if (active) {
-          setIsAuthenticated(false);
-          setRuntimeIdentity(DEFAULT_RUNTIME_IDENTITY);
-        }
-      } else {
-        const sessionValid = await validateAdminSession();
-        if (!sessionValid) {
-          clearAuthSession();
-          if (active) {
-            setAuthNotice('Session expired. Sign in again to continue.');
-          }
-        } else {
-          if (active) {
-            setIsAuthenticated(true);
-          }
-          await fetchRuntimeIdentity();
-        }
-      }
+      applyAuthToken('');
+      await fetchRuntimeIdentity();
 
       if (active) {
         setLoading(false);
@@ -253,12 +233,10 @@ export default function App() {
   useEffect(() => {
     const healthTimer = setInterval(() => {
       checkSystemHealth();
-      if (isAuthenticated) {
-        fetchRuntimeIdentity();
-      }
+      fetchRuntimeIdentity();
     }, 30000);
     return () => clearInterval(healthTimer);
-  }, [isAuthenticated]);
+  }, []);
 
   const navigateToPage = (pageId) => {
     const targetPage = pageId || 'home';
@@ -471,320 +449,24 @@ export default function App() {
     );
   }
 
-  if (!isAuthenticated) {
-    const backendOnline = ['ok', 'online', 'healthy'].includes(String(systemHealth?.status || '').toLowerCase());
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-        <div className="w-full max-w-md glass-card rounded-2xl border border-slate-200 p-6">
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold text-slate-800">Admin Login Required</h1>
-            <p className="text-sm text-slate-600 mt-2">Only the admin account can access TraceMatrix.</p>
-            <p className="text-xs mt-2">
-              Backend status:{' '}
-              <span className={backendOnline ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold'}>
-                {backendOnline ? 'Online' : 'Offline'}
-              </span>
-            </p>
-          </div>
-          <div className="grid grid-cols-3 gap-2 mb-4">
-            <button
-              type="button"
-              onClick={() => switchAuthView('login')}
-              className={`px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                authView === 'login'
-                  ? 'bg-cyan-600 text-white border-cyan-600'
-                  : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              Login
-            </button>
-            <button
-              type="button"
-              onClick={() => switchAuthView('register')}
-              className={`px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                authView === 'register'
-                  ? 'bg-cyan-600 text-white border-cyan-600'
-                  : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              New User
-            </button>
-            <button
-              type="button"
-              onClick={() => switchAuthView('forgot')}
-              className={`px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                authView === 'forgot'
-                  ? 'bg-cyan-600 text-white border-cyan-600'
-                  : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              Forgot Pass
-            </button>
-          </div>
-
-          {authNotice && <p className="text-sm text-emerald-700 mb-3">{authNotice}</p>}
-
-          {authView === 'login' && (
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Username</label>
-                <input
-                  name="username"
-                  value={loginForm.username}
-                  onChange={setLoginField}
-                  autoComplete="username"
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800"
-                  placeholder="admin"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Password</label>
-                <div className="relative">
-                  <input
-                    name="password"
-                    type={showLoginPassword ? 'text' : 'password'}
-                    value={loginForm.password}
-                    onChange={setLoginField}
-                    autoComplete="current-password"
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 pr-10 text-slate-800"
-                    placeholder="Enter password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowLoginPassword((prev) => !prev)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
-                    aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-              {authError && <p className="text-sm text-red-600">{authError}</p>}
-              <button
-                type="submit"
-                disabled={authLoading}
-                className="w-full px-4 py-2 rounded-lg bg-cyan-600 text-white hover:bg-cyan-700 disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {authLoading ? 'Signing in...' : 'Sign in as Admin'}
-              </button>
-            </form>
-          )}
-
-          {authView === 'register' && (
-            <form onSubmit={handleRegister} className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Username</label>
-                <input
-                  name="username"
-                  value={registerForm.username}
-                  onChange={setRegisterField}
-                  autoComplete="username"
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800"
-                  placeholder="new admin username"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Password</label>
-                <div className="relative">
-                  <input
-                    name="password"
-                    type={showRegisterPassword ? 'text' : 'password'}
-                    value={registerForm.password}
-                    onChange={setRegisterField}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 pr-10 text-slate-800"
-                    placeholder="Min 12 chars + upper/lower/number/symbol"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowRegisterPassword((prev) => !prev)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
-                  >
-                    {showRegisterPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Confirm Password</label>
-                <div className="relative">
-                  <input
-                    name="confirmPassword"
-                    type={showRegisterConfirmPassword ? 'text' : 'password'}
-                    value={registerForm.confirmPassword}
-                    onChange={setRegisterField}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 pr-10 text-slate-800"
-                    placeholder="re-enter password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowRegisterConfirmPassword((prev) => !prev)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
-                  >
-                    {showRegisterConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Full Name (optional)</label>
-                <input
-                  name="fullName"
-                  value={registerForm.fullName}
-                  onChange={setRegisterField}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800"
-                  placeholder="Admin User"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Email (optional)</label>
-                <input
-                  name="email"
-                  value={registerForm.email}
-                  onChange={setRegisterField}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800"
-                  placeholder="admin@example.com"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Security Key (optional)</label>
-                <input
-                  name="securityKey"
-                  value={registerForm.securityKey}
-                  onChange={setRegisterField}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800"
-                  placeholder="Required if backend key is configured"
-                />
-              </div>
-              {registerError && <p className="text-sm text-red-600">{registerError}</p>}
-              <button
-                type="submit"
-                disabled={registerLoading}
-                className="w-full px-4 py-2 rounded-lg bg-cyan-600 text-white hover:bg-cyan-700 disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {registerLoading ? 'Creating user...' : 'Create Admin User'}
-              </button>
-            </form>
-          )}
-
-          {authView === 'forgot' && (
-            <form onSubmit={handleForgotPassword} className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Username</label>
-                <input
-                  name="username"
-                  value={forgotForm.username}
-                  onChange={setForgotField}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800"
-                  placeholder="admin"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">New Password</label>
-                <div className="relative">
-                  <input
-                    name="newPassword"
-                    type={showForgotPassword ? 'text' : 'password'}
-                    value={forgotForm.newPassword}
-                    onChange={setForgotField}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 pr-10 text-slate-800"
-                    placeholder="Min 12 chars + upper/lower/number/symbol"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowForgotPassword((prev) => !prev)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
-                  >
-                    {showForgotPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Confirm Password</label>
-                <div className="relative">
-                  <input
-                    name="confirmPassword"
-                    type={showForgotConfirmPassword ? 'text' : 'password'}
-                    value={forgotForm.confirmPassword}
-                    onChange={setForgotField}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 pr-10 text-slate-800"
-                    placeholder="re-enter new password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowForgotConfirmPassword((prev) => !prev)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
-                  >
-                    {showForgotConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Security Key (optional)</label>
-                <input
-                  name="securityKey"
-                  value={forgotForm.securityKey}
-                  onChange={setForgotField}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800"
-                  placeholder="Required if backend key is configured"
-                />
-              </div>
-              {forgotError && <p className="text-sm text-red-600">{forgotError}</p>}
-              <button
-                type="submit"
-                disabled={forgotLoading}
-                className="w-full px-4 py-2 rounded-lg bg-cyan-600 text-white hover:bg-cyan-700 disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {forgotLoading ? 'Updating password...' : 'Reset Password'}
-              </button>
-            </form>
-          )}
-
-          <p className="text-[11px] text-slate-500 mt-4">
-            First run may generate a bootstrap admin password file on the backend host. Rotate credentials after first login.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // Define nav items
+  const backendOnline = ['ok', 'online', 'healthy'].includes(String(systemHealth?.status || '').toLowerCase());
+  const backendStatusText = backendOnline ? 'Online' : 'Offline';
+  const runtimeDisplayName = String(runtimeIdentity?.current_user || 'guest');
+  const runtimeHost = runtimeIdentity?.hostname ? ` @${runtimeIdentity.hostname}` : '';
+  const privilegeLabel = runtimeIdentity?.is_admin ? 'Admin' : 'Viewer';
   const navItems = [
-    { id: 'home', label: 'Overview', icon: <Activity className="h-5 w-5" /> },
-    { id: 'scrape', label: 'Live Sentinel', icon: <Laptop className="h-5 w-5"/> },
-    { id: 'history', label: 'History', icon: <Clock3 className="h-5 w-5" /> },
-    { id: 'dataset', label: 'Evidence Locker', icon: <Database className="h-5 w-5" /> },
-    { id: 'analysis', label: 'Neural Engine', icon: <BrainCircuit className="h-5 w-5" /> },
-    { id: 'cases', label: 'Cases', icon: <FolderKanban className="h-5 w-5" /> },
-    { id: 'prevention', label: 'Attack Prevention', icon: <Shield className="h-5 w-5" /> },
+    { id: 'home', label: 'Overview', icon: <BarChart3 className="h-5 w-5 flex-shrink-0" /> },
+    { id: 'scrape', label: 'Live Scraping', icon: <Activity className="h-5 w-5 flex-shrink-0" /> },
+    { id: 'history', label: 'History', icon: <Clock3 className="h-5 w-5 flex-shrink-0" /> },
+    { id: 'dataset', label: 'Evidence Locker', icon: <Database className="h-5 w-5 flex-shrink-0" /> },
+    { id: 'analysis', label: 'AI Forensic Engine', icon: <BrainCircuit className="h-5 w-5 flex-shrink-0" /> },
+    { id: 'cases', label: 'Case Management', icon: <FolderKanban className="h-5 w-5 flex-shrink-0" /> },
+    { id: 'prevention', label: 'Attack Prevention', icon: <Shield className="h-5 w-5 flex-shrink-0" /> },
   ];
 
-  const backendOnline = ['ok', 'online', 'healthy'].includes(String(systemHealth?.status || '').toLowerCase());
-  const backendStatusText = backendOnline ? 'Online 5006' : 'Offline 5006';
-  const runtimeDisplayName = runtimeIdentity?.current_user && runtimeIdentity.current_user !== 'unknown'
-    ? runtimeIdentity.current_user
-    : 'admin';
-  const runtimeHost = '';
-  const privilegeLabel = runtimeIdentity?.is_admin ? 'Elevated' : 'Standard';
-
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex overflow-hidden">
-
-      {/* 🚀 SIDEBAR NAVIGATION */}
-      <aside
-        className={`${isSidebarOpen ? 'w-72' : 'w-20'} bg-gradient-to-b from-[#183a64] to-[#102944] border-r border-blue-900/50 shadow-sm flex flex-col transition-all duration-300 z-50`}
-      >
-        {/* Brand Header */}
-        <div className="h-20 flex items-center px-6 border-b border-blue-900/40">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-tr from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-md">
-              <Shield className="h-6 w-6 text-white" />
-            </div>
-            {isSidebarOpen && (
-              <div>
-                <h1 className="text-xl font-bold text-slate-100 tracking-tight">TraceMatrix</h1>
-                <p className="text-xs text-blue-200 font-medium tracking-wider">FORENSIC SUITE</p>
-              </div>
-            )}
-          </div>
-        </div>
+    <div className="flex h-screen overflow-hidden bg-slate-50">
+      <aside className={`${isSidebarOpen ? 'w-72' : 'w-20'} flex-shrink-0 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-800 text-white flex flex-col transition-all duration-300 shadow-2xl relative z-20`}>
 
         {/* Navigation Links */}
         <nav className="flex-1 py-8 px-4 space-y-2">

@@ -276,7 +276,7 @@ AUTH_EXEMPT_PATHS = {
 AUTH_EXEMPT_PREFIXES = ("/docs", "/openapi.json", "/redoc")
 AUTH_SELF_SERVICE_KEY = os.getenv("WINSENTINEL_AUTH_SELF_SERVICE_KEY", "").strip()
 DEBUG_MODE = _env_bool("WINSENTINEL_DEBUG", False)
-AUTH_REQUIRE_ADMIN = _env_bool("WINSENTINEL_AUTH_REQUIRE_ADMIN", True)
+AUTH_REQUIRE_ADMIN = _env_bool("WINSENTINEL_AUTH_REQUIRE_ADMIN", False)
 
 
 def _extract_bearer_token(auth_header: Optional[str]) -> str:
@@ -577,22 +577,37 @@ async def admin_auth_middleware(request: Request, call_next):
 
     token = _extract_bearer_token(request.headers.get("authorization"))
     if not token:
-        return JSONResponse(
-            status_code=401,
-            content={"detail": "Not authenticated"},
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        request.state.auth_user = {
+            "user_id": None,
+            "username": "guest",
+            "role": "viewer",
+            "permissions": [],
+            "authenticated": False,
+        }
+        return await call_next(request)
 
     verified = auth_manager.verify_token(token)
     if "error" in verified:
-        return JSONResponse(
-            status_code=401,
-            content={"detail": "Invalid or expired token"},
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        if AUTH_REQUIRE_ADMIN:
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "Invalid or expired token"},
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        request.state.auth_user = {
+            "user_id": None,
+            "username": "guest",
+            "role": "viewer",
+            "permissions": [],
+            "authenticated": False,
+        }
+        return await call_next(request)
 
     if AUTH_REQUIRE_ADMIN and str(verified.get("role") or "").lower() != "admin":
-        return JSONResponse(status_code=403, content={"detail": "Admin access required."})
+        return JSONResponse(
+            status_code=401,
+            content={"detail": "Admin access required."},
+        )
 
     request.state.auth_user = verified
     return await call_next(request)
@@ -2020,8 +2035,19 @@ async def auth_me(request: Request):
             if "error" not in verified:
                 user = verified
     if not isinstance(user, dict):
+        if not AUTH_REQUIRE_ADMIN:
+            user = {
+                "user_id": None,
+                "username": "guest",
+                "role": "viewer",
+                "permissions": [],
+                "authenticated": False,
+            }
+        else:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+    if not isinstance(user, dict):
         raise HTTPException(status_code=401, detail="Not authenticated")
-    if str(user.get("role") or "").lower() != "admin":
+    if AUTH_REQUIRE_ADMIN and str(user.get("role") or "").lower() != "admin":
         raise HTTPException(status_code=403, detail="Admin access required.")
     return {
         "status": "ok",
@@ -2030,6 +2056,7 @@ async def auth_me(request: Request):
             "username": user.get("username"),
             "role": user.get("role"),
             "permissions": user.get("permissions") or [],
+            "authenticated": bool(user.get("authenticated", True)),
         },
     }
 
@@ -2040,6 +2067,8 @@ async def logout_admin(request: Request):
     """Invalidate active session token."""
     token = _extract_bearer_token(request.headers.get("authorization"))
     if not token:
+        if not AUTH_REQUIRE_ADMIN:
+            return {"status": "ok", "message": "logged_out"}
         raise HTTPException(status_code=400, detail="Bearer token is required")
     auth_manager.logout(token)
     return {"status": "ok", "message": "logged_out"}
